@@ -71,7 +71,7 @@ function showMeta(meta) {
 
 // ---------- Screen 1: list ----------
 async function loadList() {
-  els.cards.innerHTML = `<p class="empty">Loading asteroids…</p>`;
+  els.cards.innerHTML = `<p class="empty"><svg class="spin earth-inline" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-earth"/></svg><br>Loading asteroids…</p>`;
   const params = els.toggle.checked ? { hazardous: "true" } : {};
   try {
     const data = await getJson(apiUrl("/asteroids", params));
@@ -100,7 +100,7 @@ function renderCards(asteroids) {
     }
     html += `
       <article class="card ${a.is_potentially_hazardous ? "hazardous" : ""}">
-        ${a.is_potentially_hazardous ? `<span class="badge">Potentially hazardous</span>` : ""}
+        ${a.is_potentially_hazardous ? `<span class="badge"><svg class="mini" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-meteor"/></svg>Potentially hazardous</span>` : ""}
         <h3>${escapeHtml(a.name)}</h3>
         <div class="row"><span>Date</span><span>${prettyDate(a.close_approach_date)}</span></div>
         <div class="row"><span>Miss distance</span><span>${fmt(a.miss_distance_miles)} mi</span></div>
@@ -189,7 +189,7 @@ async function loadDetail(id) {
     const a = await getJson(apiUrl(`/asteroids/${encodeURIComponent(id)}`));
     name.textContent = a.name;
     badge.innerHTML = a.is_potentially_hazardous
-      ? `<span class="badge">Potentially hazardous</span>`
+      ? `<span class="badge"><svg class="mini" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-meteor"/></svg>Potentially hazardous</span>`
       : `<span class="subtle">Not classified as potentially hazardous</span>`;
     const rows = [
       ["Closest approach", prettyDate(a.close_approach_date)],
@@ -236,3 +236,68 @@ window.addEventListener("hashchange", route);
 loadList();
 drawChart("overview-chart");
 route();
+
+
+// ---------- Interactive: "Make a meteor bigger" ----------
+// The slider runs on a log scale: 0 = 1 m, 1000 = 100,000 m.
+// Log scale keeps tiny rocks and huge ones both easy to drag to.
+const LANDMARK_SIZES = [
+  { name: "the Statue of Liberty", m: 93 },
+  { name: "a football field", m: 110 },
+  { name: "the Eiffel Tower", m: 330 },
+  { name: "the Empire State Building", m: 443 },
+];
+
+const slider = document.getElementById("size-slider");
+const rock = document.getElementById("explorer-rock");
+const readout = document.getElementById("explorer-readout");
+const compare = document.getElementById("explorer-compare");
+
+function metersFromSlider(v) {
+  return Math.pow(10, (Number(v) / 1000) * 5);
+}
+
+function sliderFromMeters(m) {
+  const v = Math.round((Math.log10(Math.max(1, m)) / 5) * 1000);
+  return Math.min(1000, Math.max(0, v));
+}
+
+function updateExplorer() {
+  const v = Number(slider.value);
+  const m = metersFromSlider(v);
+
+  readout.textContent = `${fmt(m, m < 10 ? 1 : 0)} m across`;
+
+  // The rock grows from 40 px to 280 px as the slider moves.
+  const px = Math.round(40 + (v / 1000) * 240);
+  rock.setAttribute("width", px);
+  rock.setAttribute("height", px);
+
+  const below = LANDMARK_SIZES.filter((l) => m >= l.m).pop();
+  const above = LANDMARK_SIZES.find((l) => m < l.m);
+  if (!below) {
+    compare.textContent = `Smaller than ${LANDMARK_SIZES[0].name}.`;
+  } else if (!above) {
+    compare.textContent = `Bigger than ${below.name}. Wow.`;
+  } else {
+    compare.textContent = `Bigger than ${below.name}, smaller than ${above.name}.`;
+  }
+}
+
+slider.addEventListener("input", updateExplorer);
+
+document.getElementById("use-biggest").addEventListener("click", async () => {
+  try {
+    const data = await getJson(apiUrl("/asteroids/chart-data"));
+    const biggest = data.asteroids[0];
+    if (biggest) {
+      slider.value = sliderFromMeters(biggest.avg_m);
+      updateExplorer();
+      compare.textContent = `${biggest.name} is about ${fmt(biggest.avg_m)} m across. ` + compare.textContent;
+    }
+  } catch (err) {
+    compare.textContent = "Couldn't load this week's rocks right now.";
+  }
+});
+
+updateExplorer();
