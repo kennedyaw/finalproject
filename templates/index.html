@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Near-Earth Asteroid Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <!-- Reusable space illustrations. Each is drawn once here and reused with <use href="#...">. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <!-- Fire colors: each fades out toward the end of the tail (bottom-left) -->
+      <linearGradient id="fire-outer" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#e2452b" stop-opacity="0"/>
+        <stop offset="0.55" stop-color="#e2452b" stop-opacity="0.75"/>
+        <stop offset="1" stop-color="#f26b2c" stop-opacity="0.95"/>
+      </linearGradient>
+      <linearGradient id="fire-mid" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#f59a2c" stop-opacity="0"/>
+        <stop offset="1" stop-color="#f7a93a" stop-opacity="1"/>
+      </linearGradient>
+      <linearGradient id="fire-core" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#ffe680" stop-opacity="0"/>
+        <stop offset="1" stop-color="#fff3b8" stop-opacity="1"/>
+      </linearGradient>
+      <radialGradient id="fire-glow">
+        <stop offset="0.5" stop-color="#ff8a3d" stop-opacity="0.55"/>
+        <stop offset="1" stop-color="#ff8a3d" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+    <symbol id="i-meteor" viewBox="0 0 64 64">
+      <!-- glow around the rock -->
+      <circle cx="44" cy="20" r="20" fill="url(#fire-glow)"/>
+      <!-- three layers of flame, wavy edges, from wide red to thin yellow -->
+      <path d="M33 12 C24 20 18 24 12 32 C14 33 10 38 4 46 C8 45 6 50 1 60 C10 54 12 57 18 52 C20 55 26 48 32 44 C34 46 42 38 54 28 Z" fill="url(#fire-outer)"/>
+      <path d="M36 16 C28 23 22 28 16 35 C18 36 14 41 9 48 C14 46 13 50 10 56 C16 52 18 54 22 49 C25 50 30 44 36 40 C40 40 46 34 50 28 Z" fill="url(#fire-mid)"/>
+      <path d="M39 20 C33 25 28 30 22 37 C25 37 21 42 17 48 C22 45 24 46 26 43 C30 42 36 37 46 28 Z" fill="url(#fire-core)"/>
+      <!-- sparks -->
+      <circle cx="8" cy="40" r="1.4" fill="#f7a93a"/>
+      <circle cx="20" cy="58" r="1.1" fill="#e2452b"/>
+      <circle cx="3" cy="52" r="0.9" fill="#ffe680"/>
+      <circle cx="44" cy="20" r="14" fill="#8a7f72"/>
+      <circle cx="39" cy="16" r="3" fill="#6f655a"/>
+      <circle cx="48" cy="25" r="2.2" fill="#6f655a"/>
+      <circle cx="41" cy="26" r="1.5" fill="#6f655a"/>
+    </symbol>
+    <symbol id="i-star" viewBox="0 0 24 24">
+      <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="#f7c948"/>
+    </symbol>
+    <symbol id="i-sun" viewBox="0 0 100 100">
+      <g stroke="#f2a93b" stroke-width="5" stroke-linecap="round">
+        <line x1="50" y1="4" x2="50" y2="16"/><line x1="50" y1="84" x2="50" y2="96"/>
+        <line x1="4" y1="50" x2="16" y2="50"/><line x1="84" y1="50" x2="96" y2="50"/>
+        <line x1="17" y1="17" x2="25" y2="25"/><line x1="75" y1="75" x2="83" y2="83"/>
+        <line x1="83" y1="17" x2="75" y2="25"/><line x1="25" y1="75" x2="17" y2="83"/>
+      </g>
+      <circle cx="50" cy="50" r="24" fill="#f7c948"/>
+      <circle cx="43" cy="44" r="4" fill="#fbe38e"/>
+    </symbol>
+    <symbol id="i-earth" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="46" fill="#7fb5e6"/>
+      <path d="M26 34c8-7 17 1 14 10s-9 9-12 17-9-7-2-27zM58 20c11 2 19 11 16 21s-12 6-14 14-7 6-4-11 0-14 2-24z" fill="#a8d88a"/>
+      <circle cx="50" cy="50" r="46" fill="none" stroke="#2f2b45" stroke-opacity="0.15" stroke-width="2"/>
+    </symbol>
+  </svg>
+
+  <!-- Header decoration: a sky strip with a sun, a streaking meteor and twinkling stars -->
+  <div class="sky" aria-hidden="true">
+    <svg class="deco sun" viewBox="0 0 100 100"><use href="#i-sun"/></svg>
+    <svg class="deco meteor-streak" viewBox="0 0 64 64"><use href="#i-meteor"/></svg>
+    <svg class="deco star s1" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+    <svg class="deco star s2" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+    <svg class="deco star s3" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+    <svg class="deco star s4" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <h1>Near-Earth Asteroid Tracker</h1>
+      <p id="week-label" class="subtle">Loading this week…</p>
+    </div>
+    <label class="toggle">
+      <input type="checkbox" id="hazard-toggle">
+      <span class="track" aria-hidden="true"></span>
+      <span>Hazardous only</span>
+    </label>
+  </header>
+
+  <div id="banner" class="banner" hidden></div>
+
+  <main>
+    <!-- Screen 1: weekly dashboard -->
+    <section id="list-view">
+      <div class="list-head">
+        <p id="count" class="subtle"></p>
+        <p class="legend"><span class="swatch"></span> Potentially hazardous</p>
+      </div>
+      <div id="cards" class="cards" aria-live="polite"></div>
+
+      <section class="chart-block">
+        <h2>Biggest rocks this week vs. landmarks</h2>
+        <div id="overview-chart" class="chart"></div>
+      </section>
+
+      <!-- Interactive: drag to change the size of a meteor -->
+      <section class="explorer" aria-labelledby="explorer-title">
+        <h2 id="explorer-title">Make a meteor bigger</h2>
+        <p class="subtle">Drag the slider and see how big it gets, and what it's bigger than.</p>
+        <svg id="explorer-rock" class="explorer-rock" viewBox="0 0 64 64" width="120" height="120" aria-hidden="true">
+          <use href="#i-meteor"/>
+        </svg>
+        <p id="explorer-readout" class="explorer-readout" aria-live="polite"></p>
+        <div class="explorer-track">
+          <label>
+            <span class="sr-only">Meteor diameter</span>
+            <input type="range" id="size-slider" min="0" max="1000" value="600" step="1">
+          </label>
+          <p class="explorer-scale subtle small"><span>1 m</span><span>100,000 m</span></p>
+        </div>
+        <p id="explorer-compare" class="explorer-compare"></p>
+        <button type="button" id="use-biggest">Try this week's biggest rock</button>
+      </section>
+    </section>
+
+    <!-- Screen 2: detail and visual view -->
+    <section id="detail-view" hidden>
+      <a href="#" class="back">← Back to this week</a>
+      <div class="detail-grid">
+        <div class="stats-panel">
+          <h2 id="detail-name"></h2>
+          <p id="detail-badge"></p>
+          <dl id="detail-stats" class="stats"></dl>
+          <p id="detail-link"></p>
+        </div>
+        <div class="chart-panel">
+          <h3>How big is it?</h3>
+          <div id="detail-chart" class="chart"></div>
+          <p class="subtle small">Bars show the midpoint of NASA's size estimate; the line shows the full range. Landmarks are heights.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="subtle small">
+    <svg class="earth-foot" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-earth"/></svg>
+    Data: NASA NeoWs (api.nasa.gov). <span id="updated"></span>
+  </footer>
+</body>
+</html>
