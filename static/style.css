@@ -168,3 +168,51 @@ footer { text-align: center; padding: 1rem 1.5rem 2.5rem; }
   .detail-grid { grid-template-columns: 1fr; }
   .chart { min-height: 320px; }
 }
+
+/* ---------------- Space graphics ---------------- */
+.sky {
+  position: relative; height: 92px; max-width: 1040px; margin: 0 auto; overflow: hidden;
+}
+.deco { position: absolute; pointer-events: none; }
+.sun { right: 28px; top: -6px; width: 92px; height: 92px; animation: spin 80s linear infinite; }
+.meteor-streak { left: 12%; top: 18px; width: 64px; height: 64px; animation: fly 9s ease-in-out infinite; opacity: 0.9; }
+.star { width: 14px; height: 14px; animation: twinkle 3.2s ease-in-out infinite; }
+.s1 { left: 34%; top: 14px; }
+.s2 { left: 58%; top: 58px; width: 10px; height: 10px; animation-delay: 1s; }
+.s3 { left: 6%; top: 60px; width: 11px; height: 11px; animation-delay: 2s; }
+.s4 { left: 76%; top: 12px; width: 9px; height: 9px; animation-delay: 0.5s; }
+
+.mini { width: 14px; height: 14px; margin-right: 0.3rem; vertical-align: -2px; }
+.earth-foot { width: 16px; height: 16px; vertical-align: -3px; margin-right: 0.35rem; }
+.earth-inline { width: 48px; height: 48px; }
+.spin { animation: spin 6s linear infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes twinkle { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes fly {
+  0% { transform: translate(-10px, -6px) rotate(-10deg); opacity: 0; }
+  15% { opacity: 0.95; }
+  60% { transform: translate(90px, 30px) rotate(-10deg); opacity: 0.95; }
+  100% { transform: translate(120px, 40px) rotate(-10deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deco, .spin { animation: none !important; }
+}
+
+/* ---------------- Make a meteor bigger ---------------- */
+.explorer {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 1.6rem 1.4rem 1.5rem; margin: 0 0 2.5rem; text-align: center;
+}
+.explorer h2 { margin: 0; font-size: 1.5rem; }
+.explorer > .subtle { margin: 0.25rem 0 0.5rem; }
+.explorer-rock { display: block; margin: 0.5rem auto; transition: width 0.15s, height 0.15s; }
+.explorer-readout { font-size: 1.4rem; font-weight: 700; margin: 0.25rem 0; color: var(--lavender-dark); }
+.explorer-track { width: 100%; max-width: 520px; margin: 0.5rem auto 0; }
+.explorer-track label { display: block; }
+.explorer-track input[type="range"] { width: 100%; display: block; accent-color: var(--hazard); cursor: pointer; }
+.explorer-scale { width: 100%; margin: 0.2rem 0 0; display: flex; justify-content: space-between; }
+.explorer-scale span { margin: 0; }
+.explorer-compare { font-size: 1.15rem; margin: 0.9rem 0 0; min-height: 1.6em; }
+.explorer button { margin-top: 0.8rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
