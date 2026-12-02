@@ -14,6 +14,8 @@ Data comes from NASA's [NeoWs (Near Earth Object Web Service)](https://api.nasa.
 
 Potentially hazardous asteroids are highlighted in coral **and** labeled with a badge, so the meaning isn't carried by color alone.
 
+**Interactive extra: "Make a meteor bigger."** Drag a slider from 1 m to 100,000 m (log scale) and see the meteor grow and what landmark it's bigger than. The "Try this week's biggest rock" button sets the slider to the largest asteroid in the live data.
+
 ## Run it locally
 
 ```bash
@@ -67,8 +69,8 @@ No user accounts or personal data are collected.
 
 ## Deploy (Render + Supabase, free tiers)
 
-1. **Supabase:** create a project, then copy the **Session pooler** connection string (Project → Connect). The app creates its tables on first start.
-2. **Render:** New → Blueprint → select this repo (it reads `render.yaml`). Set `NASA_API_KEY` and `DATABASE_URL` when prompted.
+1. **Supabase (optional):** only needed if you want a real Postgres database. Otherwise skip this step.
+2. **Render:** New → Blueprint → select this repo (it reads `render.yaml`). Set `NASA_API_KEY` when prompted. Leave `DATABASE_URL` blank to use the built-in SQLite file: the app refetches NASA data on its own, so a restart loses nothing important.
 3. Visit `/health` to confirm it's up.
 
 Free-tier caveats: Render's free web services spin down after 15 minutes without traffic, so the first visit after a quiet period is slow. Supabase pauses free projects after a week of low activity; you can resume them from the dashboard.
