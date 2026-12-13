@@ -301,3 +301,53 @@ document.getElementById("use-biggest").addEventListener("click", async () => {
 });
 
 updateExplorer();
+
+
+// ---------- NASA images and videos ----------
+// Asks our server for media (GET /media). The server gets it from NASA's
+// Image and Video Library and caches it for a day.
+const mediaGrid = document.getElementById("media-grid");
+let mediaItems = [];
+let mediaFilter = "all";
+
+function renderMedia() {
+  const shown = mediaFilter === "all" ? mediaItems : mediaItems.filter((m) => m.media_type === mediaFilter);
+  if (!shown.length) {
+    mediaGrid.innerHTML = `<p class="empty">Nothing to show right now.</p>`;
+    return;
+  }
+  mediaGrid.innerHTML = shown.map((m) => `
+    <a class="media-card" href="${escapeHtml(m.page_url)}" target="_blank" rel="noopener">
+      <span class="media-thumb">
+        <img src="${escapeHtml(m.thumb_url)}" alt="" loading="lazy">
+        ${m.media_type === "video" ? `<span class="play" aria-hidden="true">▶</span>` : ""}
+      </span>
+      <span class="media-kind">${m.media_type === "video" ? "Video" : "Image"}${m.date_created ? ` · ${escapeHtml(m.date_created.slice(0, 4))}` : ""}</span>
+      <span class="media-title">${escapeHtml(m.title)}</span>
+    </a>`).join("");
+}
+
+async function loadMedia() {
+  mediaGrid.innerHTML = `<p class="empty">Loading NASA media…</p>`;
+  try {
+    const data = await getJson("/media");
+    mediaItems = data.media;
+    if (!mediaItems.length && data.warning) {
+      mediaGrid.innerHTML = `<p class="empty">Couldn't reach NASA's media library right now.</p>`;
+      return;
+    }
+    renderMedia();
+  } catch (err) {
+    mediaGrid.innerHTML = `<p class="empty">Couldn't load NASA media.</p>`;
+  }
+}
+
+document.querySelectorAll(".media-filter").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    mediaFilter = btn.dataset.type;
+    document.querySelectorAll(".media-filter").forEach((b) => b.classList.toggle("active", b === btn));
+    renderMedia();
+  });
+});
+
+loadMedia();

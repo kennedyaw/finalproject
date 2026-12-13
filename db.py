@@ -60,6 +60,20 @@ SCHEMA = [
         message     TEXT
     )
     """,
+    # NASA Image and Video Library results (images and videos about asteroids).
+    # Refreshed at most once a day; see nasa.get_media.
+    """
+    CREATE TABLE IF NOT EXISTS nasa_media (
+        nasa_id      TEXT PRIMARY KEY,
+        title        TEXT NOT NULL,
+        description  TEXT,
+        media_type   TEXT NOT NULL,
+        thumb_url    TEXT,
+        page_url     TEXT NOT NULL,
+        date_created TEXT,
+        fetched_at   TEXT NOT NULL
+    )
+    """,
 ]
 
 

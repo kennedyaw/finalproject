@@ -2,7 +2,7 @@
 
 A simple web dashboard that shows which asteroids are passing close to Earth **this week**: how big they are, how close they get, and whether NASA classifies them as potentially hazardous. It's for students, teachers, and space fans who don't want to dig through raw NASA JSON.
 
-Data comes from NASA's [NeoWs (Near Earth Object Web Service)](https://api.nasa.gov) API.
+Data comes from two NASA APIs: [NeoWs (Near Earth Object Web Service)](https://api.nasa.gov) for the asteroid list, and the [NASA Image and Video Library](https://images.nasa.gov) (no key needed) for the "Learn more from NASA" section.
 
 ## Features
 
@@ -11,6 +11,7 @@ Data comes from NASA's [NeoWs (Near Earth Object Web Service)](https://api.nasa.
 | 1 | Asteroid list | Opens the home page | `GET /asteroids` | Refreshes this week from NASA if the cache is older than 6 h, then reads the week sorted by date | reads/writes `asteroids`, `fetch_log` |
 | 2 | Hazard filter + details | Flips **Hazardous only**, or clicks **View details** | `GET /asteroids?hazardous=true`, `GET /asteroids/<id>` | Adds `is_potentially_hazardous = 1` to the query; or loads one asteroid and its orbit class | reads `asteroids`; reads/writes `asteroid_details` |
 | 3 | Size comparison chart | Views the chart on the home page or detail page | `GET /asteroids/chart-data` | Top 5 largest asteroids this week + landmark heights, as JSON for Plotly | reads `asteroids` |
+| 4 | NASA images and videos | Scrolls to "Learn more from NASA", filters All / Images / Videos | `GET /media` | Gets asteroid images and videos from NASA's Image and Video Library, cached for 24 h | reads/writes `nasa_media` |
 
 Potentially hazardous asteroids are highlighted in coral **and** labeled with a badge, so the meaning isn't carried by color alone.
 
@@ -62,6 +63,8 @@ render.yaml         Render deployment config
 Columns: `id, name, estimated_diameter_min_m, estimated_diameter_max_m, is_potentially_hazardous, is_sentry_object, absolute_magnitude_h, close_approach_date, close_approach_epoch_ms, miss_distance_miles, miss_distance_lunar, relative_velocity_mph, orbiting_body, nasa_jpl_url, created_at`
 
 `asteroid_details`: orbit class per asteroid. It isn't in NASA's weekly feed, so it's fetched from the lookup endpoint the first time someone opens that asteroid, then cached.
+
+`nasa_media`: up to 8 asteroid images and videos from NASA's Image and Video Library (title, type, thumbnail, link to NASA's page). Refreshed at most once a day; if the library is down, the app waits 10 minutes before trying again.
 
 `fetch_log`: one row per week recording the last refresh attempt (time, success or failure, message).
 
