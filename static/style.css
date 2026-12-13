@@ -33,7 +33,7 @@ body {
   background-size: 28px 28px;
 }
 
-/* ---------------- Header ---------------- */
+/* header */
 .topbar {
   display: flex;
   justify-content: space-between;
@@ -57,7 +57,7 @@ body {
 
 main { max-width: 1040px; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
 
-/* ---------------- Hazardous-only toggle ---------------- */
+/* hazardous only toggle */
 .toggle {
   display: flex; align-items: center; gap: 0.6rem;
   cursor: pointer; user-select: none;
@@ -78,13 +78,13 @@ main { max-width: 1040px; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
 .toggle input:checked + .track::after { transform: translateX(18px); }
 .toggle input:focus-visible + .track { outline: 2px solid var(--lavender-dark); outline-offset: 2px; }
 
-/* ---------------- Warning banner ---------------- */
+/* warning banner */
 .banner {
   max-width: 992px; margin: 1rem auto 0; padding: 0.75rem 1.1rem;
   border-radius: var(--radius); background: var(--hazard-soft); color: var(--ink);
 }
 
-/* ---------------- List ---------------- */
+/* list */
 .list-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
 #count { color: var(--muted); }
 .legend { color: var(--muted); margin: 0; display: flex; align-items: center; gap: 0.4rem; }
@@ -124,7 +124,7 @@ main { max-width: 1040px; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
   padding: 0.05rem 0.6rem; border-radius: 999px;
 }
 
-/* ---------------- Buttons and links ---------------- */
+/* buttons and links */
 button {
   font-family: var(--serif); font-size: 1rem; font-weight: 700;
   color: var(--lavender-dark); background: var(--lavender);
@@ -140,14 +140,14 @@ button:hover { background: var(--lavender-dark); color: #fff; }
 .back:hover { text-decoration: underline; }
 button:focus-visible, .back:focus-visible { outline: 2px solid var(--lavender-dark); outline-offset: 2px; }
 
-/* ---------------- Panels and chart ---------------- */
+/* panels and chart */
 .chart-block, .chart-panel, .stats-panel {
   background: var(--card); border-radius: var(--radius); padding: 1.3rem 1.4rem; box-shadow: var(--shadow);
 }
 .chart-block h2, .chart-panel h3 { margin: 0 0 0.25rem; font-size: 1.45rem; }
 .chart { width: 100%; min-height: 380px; }
 
-/* ---------------- Detail view ---------------- */
+/* detail view */
 .detail-grid { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 1rem; }
 .stats-panel h2 { margin: 0 0 0.4rem; font-size: 1.8rem; line-height: 1.15; }
 .stats { display: grid; grid-template-columns: auto 1fr; gap: 0.55rem 1rem; margin: 1rem 0; }
@@ -159,7 +159,7 @@ button:focus-visible, .back:focus-visible { outline: 2px solid var(--lavender-da
 
 footer { text-align: center; padding: 1rem 1.5rem 2.5rem; }
 
-/* ---------------- Phones and narrow windows ---------------- */
+/* phones and more narrow windows */
 @media (max-width: 720px) {
   body { font-size: 17px; }
   .topbar { padding: 1.5rem 1rem 0.5rem; }
@@ -169,7 +169,7 @@ footer { text-align: center; padding: 1rem 1.5rem 2.5rem; }
   .chart { min-height: 320px; }
 }
 
-/* ---------------- Space graphics ---------------- */
+/* space graphics */
 .sky {
   position: relative; height: 92px; max-width: 1040px; margin: 0 auto; overflow: hidden;
 }
@@ -179,8 +179,12 @@ footer { text-align: center; padding: 1rem 1.5rem 2.5rem; }
 .star { width: 14px; height: 14px; animation: twinkle 3.2s ease-in-out infinite; }
 .s1 { left: 34%; top: 14px; }
 .s2 { left: 58%; top: 58px; width: 10px; height: 10px; animation-delay: 1s; }
-.s3 { left: 6%; top: 60px; width: 11px; height: 11px; animation-delay: 2s; }
+.s3 { left: 18%; top: 60px; width: 11px; height: 11px; animation-delay: 2s; }
 .s4 { left: 76%; top: 12px; width: 9px; height: 9px; animation-delay: 0.5s; }
+.s5 { left: 46%; top: 30px; width: 8px; height: 8px; animation-delay: 1.5s; }
+.s6 { left: 64%; top: 70px; width: 12px; height: 12px; animation-delay: 2.5s; }
+.s7 { left: 24%; top: 10px; width: 9px; height: 9px; animation-delay: 0.8s; }
+.s8 { left: 88%; top: 50px; width: 10px; height: 10px; animation-delay: 1.2s; }
 
 .mini { width: 14px; height: 14px; margin-right: 0.3rem; vertical-align: -2px; }
 .earth-foot { width: 16px; height: 16px; vertical-align: -3px; margin-right: 0.35rem; }
@@ -246,9 +250,61 @@ footer { text-align: center; padding: 1rem 1.5rem 2.5rem; }
 .media-kind { font-size: 0.85rem; color: var(--lavender-dark); font-style: italic; }
 .media-title { font-weight: 700; line-height: 1.25; }
 
+/* ---------------- Galaxy header ---------------- */
+/* Dark night sky at the top that fades (ombre) into the page's cream color. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 3.5rem;
+  background:
+    radial-gradient(1.2px 1.2px at 8% 22%, rgba(255,255,255,0.9), transparent),
+    radial-gradient(1px 1px at 22% 64%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1.4px 1.4px at 41% 12%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(1px 1px at 53% 48%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(1.2px 1.2px at 67% 26%, rgba(255,255,255,0.8), transparent),
+    radial-gradient(1px 1px at 84% 70%, rgba(255,255,255,0.6), transparent),
+    radial-gradient(ellipse 45% 60% at 25% 30%, rgba(146, 102, 214, 0.35), transparent 70%),
+    radial-gradient(ellipse 40% 55% at 70% 15%, rgba(232, 131, 170, 0.22), transparent 70%),
+    linear-gradient(to bottom, #0c1030 0%, #1a1f4d 35%, #3a336e 58%, #9c8fb8 78%, var(--bg) 100%);
+}
+/* Keep the title and toggle drawn on top of the Earth and asteroid */
+.hero .topbar { position: relative; }
+.hero .brand::before { color: #cdbcff; }
+.hero .brand h1 { color: #fff8ec; text-shadow: 0 2px 12px rgba(12, 16, 48, 0.5); }
+.hero .topbar .subtle { color: rgba(255, 248, 236, 0.8); }
+.hero .sun { right: auto; left: 18px; }
+.hero .meteor-streak { left: 30%; }
+
+/* Half of Earth peeking in from the right edge, with the Moon nearby */
+.half-earth {
+  right: -115px; top: 8px; width: 230px; height: 230px;
+  filter: drop-shadow(0 0 22px rgba(127, 181, 230, 0.55));
+  animation: spin 240s linear infinite;
+}
+.moon {
+  right: 150px; top: 22px; width: 40px; height: 40px;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.35));
+  animation: bob 7s ease-in-out infinite;
+}
+/* An asteroid drifting in toward Earth, then fading out and starting again */
+.approaching {
+  right: 260px; top: 150px; width: 46px; height: 46px;
+  animation: approach 12s ease-in-out infinite;
+}
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes approach {
+  0%   { transform: translate(-160px, 70px) scale(0.7); opacity: 0; }
+  15%  { opacity: 1; }
+  80%  { transform: translate(60px, -30px) scale(1); opacity: 1; }
+  100% { transform: translate(80px, -38px) scale(1); opacity: 0; }
+}
+
 /* phone layout polish */
 @media (max-width: 720px) {
   .sky { height: 64px; }
   .sun { width: 56px; height: 56px; right: 12px; top: 0; }
   .meteor-streak { width: 44px; height: 44px; }
+  .half-earth { width: 110px; height: 110px; right: -55px; top: 6px; }
+  .moon { right: 66px; top: 8px; width: 24px; height: 24px; }
+  .approaching { right: 90px; top: 60px; width: 28px; height: 28px; }
 }
