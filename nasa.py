@@ -9,6 +9,7 @@ serving the last good copy and tells the user how old it is.
 import os
 import threading
 from datetime import date, datetime, timedelta, timezone
+from urllib.parse import quote
 
 import requests
 
@@ -252,3 +253,131 @@ def get_orbit_class(neo_id):
             (neo_id, cls, desc, now_utc().isoformat()),
         )
     return cls, desc
+
+
+# --------------------------------------------------------------------------
+# NASA Image and Video Library (images-api.nasa.gov)
+# --------------------------------------------------------------------------
+# A second NASA API with photos and videos. It needs no API key.
+# Results are cached in the nasa_media table and refreshed at most once a day,
+# because the library changes slowly and we don't want to call it on every visit.
+
+MEDIA_SEARCH_URL = "https://images-api.nasa.gov/search"
+MEDIA_DETAILS_URL = "https://images.nasa.gov/details/{id}"
+MEDIA_QUERY = "asteroid"
+MEDIA_TTL = timedelta(hours=24)
+MEDIA_LIMIT = 8
+_media_failed_at = None  # when the last failed fetch happened (kept in memory)
+
+
+def fetch_media(query=MEDIA_QUERY):
+    """Search NASA's image and video library. Raises NasaError on failure."""
+    try:
+        resp = requests.get(
+            MEDIA_SEARCH_URL,
+            params={"q": query, "media_type": "image,video", "page_size": 40},
+            timeout=TIMEOUT_SECONDS,
+        )
+    except requests.RequestException as exc:
+        raise NasaError(f"Could not reach NASA's media library: {exc.__class__.__name__}") from exc
+    if resp.status_code != 200:
+        raise NasaError(f"NASA's media library returned HTTP {resp.status_code}.")
+    try:
+        return resp.json()
+    except ValueError as exc:
+        raise NasaError("NASA's media library returned a response that was not JSON.") from exc
+
+
+def parse_media(payload, limit=MEDIA_LIMIT, fetched_at=None):
+    """Turn the search response into simple rows.
+
+    Keeps only items that have a preview picture, and mixes images and videos
+    so the page doesn't show only one kind.
+    """
+    fetched_at = fetched_at or now_utc().isoformat()
+    images, videos = [], []
+    for item in (payload.get("collection") or {}).get("items") or []:
+        data = (item.get("data") or [{}])[0]
+        nasa_id = data.get("nasa_id")
+        media_type = data.get("media_type")
+        if not nasa_id or media_type not in ("image", "video"):
+            continue
+        thumb = next(
+            (l.get("href") for l in item.get("links") or [] if l.get("rel") == "preview"),
+            None,
+        )
+        if not thumb:
+            continue
+        row = {
+            "nasa_id": nasa_id,
+            "title": (data.get("title") or "").strip() or "Untitled",
+            "description": (data.get("description_508") or data.get("description") or "").strip()[:300],
+            "media_type": media_type,
+            # Some NASA ids contain spaces, so the URLs are encoded.
+            "thumb_url": quote(thumb, safe=":/~"),
+            "page_url": MEDIA_DETAILS_URL.format(id=quote(nasa_id, safe="")),
+            "date_created": (data.get("date_created") or "")[:10],
+            "fetched_at": fetched_at,
+        }
+        (images if media_type == "image" else videos).append(row)
+
+    # Alternate image, video, image, video ... until we have enough.
+    mixed = []
+    while (images or videos) and len(mixed) < limit:
+        if images:
+            mixed.append(images.pop(0))
+        if videos and len(mixed) < limit:
+            mixed.append(videos.pop(0))
+    return mixed
+
+
+MEDIA_COLUMNS = ["nasa_id", "title", "description", "media_type",
+                 "thumb_url", "page_url", "date_created", "fetched_at"]
+
+
+def get_media():
+    """Cached media rows, refreshed from NASA at most once a day.
+
+    Returns (rows, warning). If NASA's library is down, returns the saved
+    rows (possibly none) and a warning instead of raising.
+    """
+    with connect() as conn:
+        newest = conn.query_one("SELECT MAX(fetched_at) AS t FROM nasa_media")["t"]
+
+    global _media_failed_at
+    warning = None
+    stale = newest is None or now_utc() - datetime.fromisoformat(newest) > MEDIA_TTL
+    # After a failure, wait 10 minutes before trying again so pages stay fast.
+    backing_off = _media_failed_at and now_utc() - _media_failed_at < timedelta(minutes=10)
+    if stale and not backing_off:
+        try:
+            rows = parse_media(fetch_media())
+        except (NasaError, KeyError, TypeError, AttributeError) as exc:
+            _media_failed_at = now_utc()
+            warning = str(exc) if isinstance(exc, NasaError) else "NASA's media library sent something unexpected."
+        else:
+            _media_failed_at = None
+            if rows:
+                placeholders = ", ".join("?" for _ in MEDIA_COLUMNS)
+                with connect() as conn:
+                    conn.execute("DELETE FROM nasa_media")
+                    conn.executemany(
+                        f"INSERT INTO nasa_media ({', '.join(MEDIA_COLUMNS)}) VALUES ({placeholders})",
+                        [tuple(r[c] for c in MEDIA_COLUMNS) for r in rows],
+                    )
+
+    with connect() as conn:
+        rows = conn.query(
+            "SELECT nasa_id, title, description, media_type, thumb_url, page_url, date_created "
+            "FROM nasa_media"
+        )
+    # Keep the image/video alternation: images and videos interleaved by position.
+    images = [r for r in rows if r["media_type"] == "image"]
+    videos = [r for r in rows if r["media_type"] == "video"]
+    ordered = []
+    while images or videos:
+        if images:
+            ordered.append(images.pop(0))
+        if videos:
+            ordered.append(videos.pop(0))
+    return ordered, warning
