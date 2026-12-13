@@ -47,6 +47,13 @@
       <circle cx="48" cy="25" r="2.2" fill="#6f655a"/>
       <circle cx="41" cy="26" r="1.5" fill="#6f655a"/>
     </symbol>
+    <symbol id="i-moon" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="44" fill="#e4e1ea"/>
+      <circle cx="36" cy="38" r="9" fill="#c9c4d3"/>
+      <circle cx="62" cy="58" r="12" fill="#c9c4d3"/>
+      <circle cx="40" cy="68" r="5" fill="#c9c4d3"/>
+      <circle cx="64" cy="30" r="4" fill="#c9c4d3"/>
+    </symbol>
     <symbol id="i-star" viewBox="0 0 24 24">
       <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z" fill="#f7c948"/>
     </symbol>
@@ -67,6 +74,14 @@
     </symbol>
   </svg>
 
+  <!-- Galaxy header: a dark night sky that fades into the page's cream color.
+       Holds the moving graphics plus a half-Earth on the side, the Moon,
+       and an asteroid drifting toward Earth. -->
+  <div class="hero">
+  <svg class="deco half-earth" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-earth"/></svg>
+  <svg class="deco moon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-moon"/></svg>
+  <svg class="deco approaching" viewBox="0 0 64 64" aria-hidden="true"><use href="#i-meteor"/></svg>
+
   <!-- Header decoration: a sky strip with a sun, a meteor (an asteroid fragment burning up in the atmosphere) and twinkling stars -->
   <div class="sky" aria-hidden="true">
     <svg class="deco sun" viewBox="0 0 100 100"><use href="#i-sun"/></svg>
@@ -75,6 +90,10 @@
     <svg class="deco star s2" viewBox="0 0 24 24"><use href="#i-star"/></svg>
     <svg class="deco star s3" viewBox="0 0 24 24"><use href="#i-star"/></svg>
     <svg class="deco star s4" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+    <svg class="deco star s5" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+    <svg class="deco star s6" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+    <svg class="deco star s7" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+    <svg class="deco star s8" viewBox="0 0 24 24"><use href="#i-star"/></svg>
   </div>
 
   <header class="topbar">
@@ -88,6 +107,7 @@
       <span>Hazardous only</span>
     </label>
   </header>
+  </div>
 
   <div id="banner" class="banner" hidden></div>
 
