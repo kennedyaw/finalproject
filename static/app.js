@@ -238,7 +238,7 @@ drawChart("overview-chart");
 route();
 
 
-// ---------- Interactive: "Make a meteor bigger" ----------
+// ---------- Interactive: "Make an asteroid bigger" ----------
 // The slider runs on a log scale: 0 = 1 m, 1000 = 100,000 m.
 // Log scale keeps tiny rocks and huge ones both easy to drag to.
 const LANDMARK_SIZES = [

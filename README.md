@@ -14,7 +14,7 @@ Data comes from NASA's [NeoWs (Near Earth Object Web Service)](https://api.nasa.
 
 Potentially hazardous asteroids are highlighted in coral **and** labeled with a badge, so the meaning isn't carried by color alone.
 
-**Interactive extra: "Make a meteor bigger."** Drag a slider from 1 m to 100,000 m (log scale) and see the meteor grow and what landmark it's bigger than. The "Try this week's biggest rock" button sets the slider to the largest asteroid in the live data.
+**Interactive extra: "Make an asteroid bigger."** Drag a slider from 1 m to 100,000 m (log scale) and see the asteroid grow and what landmark it's bigger than. The "Try this week's biggest rock" button sets the slider to the largest asteroid in the live data.
 
 ## Run it locally
 
