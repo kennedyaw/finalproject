@@ -216,3 +216,12 @@ footer { text-align: center; padding: 1rem 1.5rem 2.5rem; }
 .explorer-compare { font-size: 1.15rem; margin: 0.9rem 0 0; min-height: 1.6em; }
 .explorer button { margin-top: 0.8rem; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+
+
+/* phone layout polish */
+@media (max-width: 720px) {
+  .sky { height: 64px; }
+  .sun { width: 56px; height: 56px; right: 12px; top: 0; }
+  .meteor-streak { width: 44px; height: 44px; }
+}
