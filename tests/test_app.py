@@ -47,6 +47,18 @@ SAMPLE_FEED = {
     },
 }
 
+SAMPLE_MEDIA = {"collection": {"items": [
+    {"data": [{"nasa_id": "PIA19379", "title": "Asteroid Lithograph", "media_type": "image",
+               "description": "Eros and other asteroids.", "date_created": "2007-01-01T21:14:12Z"}],
+     "links": [{"rel": "preview", "href": "https://images-assets.nasa.gov/image/PIA19379/PIA19379~thumb.jpg"}]},
+    {"data": [{"nasa_id": "The Asteroid City Video", "title": "Asteroid City Cast Asks NASA", "media_type": "video",
+               "date_created": "2023-06-30T00:00:00Z"}],
+     "links": [{"rel": "preview", "href": "https://images-assets.nasa.gov/video/The Asteroid City Video/The Asteroid City Video~thumb.jpg"}]},
+    {"data": [{"nasa_id": "NO-THUMB", "title": "No preview", "media_type": "image"}], "links": []},
+    {"data": [{"nasa_id": "AUDIO1", "title": "Audio", "media_type": "audio"}],
+     "links": [{"rel": "preview", "href": "https://example.com/a.jpg"}]},
+]}}
+
 LOOKUP = {"orbital_data": {"orbit_class": {"orbit_class_type": "APO", "orbit_class_description": "Near-Earth asteroid orbits which cross the Earth's orbit"}}}
 
 
@@ -77,6 +89,10 @@ def client(tmp_path, monkeypatch, nasa_calls):
             raise requests.ConnectionError("simulated outage")
         if state["mode"] == "429":
             return FakeResp(429, {})
+        if "images-api.nasa.gov" in url:
+            if state.get("media_mode") == "down":
+                raise requests.ConnectionError("simulated media outage")
+            return FakeResp(200, SAMPLE_MEDIA)
         if "/feed" in url:
             return FakeResp(200, SAMPLE_FEED)
         return FakeResp(200, LOOKUP)
@@ -84,6 +100,8 @@ def client(tmp_path, monkeypatch, nasa_calls):
     monkeypatch.setattr(requests, "get", fake_get)
     import app as app_module
     importlib.reload(app_module)  # fresh app + fresh DB per test
+    import nasa
+    nasa._media_failed_at = None  # forget failures from earlier tests
     c = app_module.app.test_client()
     c.nasa_state = state
     return c
@@ -179,6 +197,33 @@ def test_backs_off_after_failure(client, nasa_calls):
     get(client, "/asteroids")
     get(client, "/asteroids")
     assert len(nasa_calls) == 1  # didn't retry immediately
+
+
+# ---------------- NASA images and videos ----------------
+def test_media_mixes_images_and_videos(client):
+    data = client.get("/media").get_json()
+    kinds = [m["media_type"] for m in data["media"]]
+    assert kinds == ["image", "video"]          # no-thumbnail and audio items are skipped
+    video = data["media"][1]
+    assert " " not in video["page_url"]          # spaces in NASA ids are encoded
+    assert video["page_url"].startswith("https://images.nasa.gov/details/")
+    assert data["warning"] is None
+
+
+def test_media_is_cached(client, nasa_calls):
+    client.get("/media")
+    client.get("/media")
+    assert len([u for u in nasa_calls if "images-api" in u]) == 1
+
+
+def test_media_outage_returns_warning_not_error(client, nasa_calls):
+    client.nasa_state["media_mode"] = "down"
+    r = client.get("/media")
+    assert r.status_code == 200
+    assert r.get_json()["media"] == []
+    assert "media library" in r.get_json()["warning"]
+    client.get("/media")                          # backs off: no second try right away
+    assert len([u for u in nasa_calls if "images-api" in u]) == 1
 
 
 def test_homepage_renders(client):
