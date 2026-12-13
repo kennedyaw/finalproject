@@ -67,7 +67,7 @@
     </symbol>
   </svg>
 
-  <!-- Header decoration: a sky strip with a sun, a streaking meteor and twinkling stars -->
+  <!-- Header decoration: a sky strip with a sun, a meteor (an asteroid fragment burning up in the atmosphere) and twinkling stars -->
   <div class="sky" aria-hidden="true">
     <svg class="deco sun" viewBox="0 0 100 100"><use href="#i-sun"/></svg>
     <svg class="deco meteor-streak" viewBox="0 0 64 64"><use href="#i-meteor"/></svg>
@@ -105,9 +105,9 @@
         <div id="overview-chart" class="chart"></div>
       </section>
 
-      <!-- Interactive: drag to change the size of a meteor -->
+      <!-- Interactive: drag to change the size of an asteroid -->
       <section class="explorer" aria-labelledby="explorer-title">
-        <h2 id="explorer-title">Make a meteor bigger</h2>
+        <h2 id="explorer-title">Make an asteroid bigger</h2>
         <p class="subtle">Drag the slider and see how big it gets, and what it's bigger than.</p>
         <svg id="explorer-rock" class="explorer-rock" viewBox="0 0 64 64" width="120" height="120" aria-hidden="true">
           <use href="#i-meteor"/>
@@ -115,7 +115,7 @@
         <p id="explorer-readout" class="explorer-readout" aria-live="polite"></p>
         <div class="explorer-track">
           <label>
-            <span class="sr-only">Meteor diameter</span>
+            <span class="sr-only">Asteroid diameter</span>
             <input type="range" id="size-slider" min="0" max="1000" value="600" step="1">
           </label>
           <p class="explorer-scale subtle small"><span>1 m</span><span>100,000 m</span></p>
