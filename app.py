@@ -7,6 +7,7 @@ Routes (matching the feature table in the proposal):
     GET /asteroids?hazardous=true  Feature 2: only potentially hazardous asteroids
     GET /asteroids/<id>            Feature 2: details for one asteroid
     GET /asteroids/chart-data      Feature 3: top 5 largest this week + landmarks, for Plotly
+    GET /media                     NASA images and videos about asteroids
     GET /health                    quick check for Render
 """
 
@@ -132,6 +133,13 @@ def create_app():
             "asteroids": asteroids,
             "landmarks": LANDMARKS,
         })
+
+    # ---------------- NASA images and videos ----------------
+    @app.get("/media")
+    def media():
+        """Images and videos about asteroids from NASA's Image and Video Library."""
+        items, warning = nasa.get_media()
+        return jsonify({"media": items, "warning": warning})
 
     # ---------------- Feature 2: detail ----------------
     @app.get("/asteroids/<neo_id>")
