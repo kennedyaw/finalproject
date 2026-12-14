@@ -2,7 +2,7 @@
 
 **Live site:** https://asteroid-tracker-750l.onrender.com
 
-I made this because NASA tracks every asteroid that passes close to Earth, but all of that information is buried in big JSON feeds made for developers. I wanted one simple page where students, teachers, and just anyone who's into space can see what's flying past Earth this week, how big it is, and whether NASA calls it "potentially hazardous," without digging through code.
+I made this because NASA tracks every asteroid that passes close to Earth, but all of that information is buried in big JSON feeds made for developers. Also, it seems like the information is always found out by the public after the fact, and many people don't know in the moment if something is going to pass by Earth. I wanted one simple page where students, teachers, and just anyone who's into space can see what's flying past Earth this week, how big it is, and whether NASA calls it "potentially hazardous," without digging through code.
 
 (Free hosting falls asleep/goes inactive when nobody's using it, so the first visit can take about a minute to load.)
 
