@@ -2,20 +2,20 @@
 
 **Live site:** https://asteroid-tracker-750l.onrender.com
 
-I made this because NASA tracks every asteroid that passes close to Earth, but all of that information is buried in big JSON feeds made for developers. I wanted one simple page where students, teachers, and anyone who's into space can see what's flying past Earth this week, how big it is, and whether NASA calls it "potentially hazardous," without digging through code.
+I made this because NASA tracks every asteroid that passes close to Earth, but all of that information is buried in big JSON feeds made for developers. I wanted one simple page where students, teachers, and just anyone who's into space can see what's flying past Earth this week, how big it is, and whether NASA calls it "potentially hazardous," without digging through code.
 
-(Free hosting falls asleep when nobody's using it, so the first visit can take about a minute to load.)
+(Free hosting falls asleep/goes inactive when nobody's using it, so the first visit can take about a minute to load.)
 
 ## What you can do on it
 
-- **See this week's asteroids.** Every close approach from Monday to Sunday, sorted by date, with how close it gets (in miles) and how big it is (in meters).
+- **See this week's asteroids.** Every close approach from Monday to Sunday, sorted by date, with how close it gets (in miles) and how big it is (in meters)
 - **Flip "Hazardous only."** This shows just the asteroids NASA labels potentially hazardous. They're also marked with a coral card and a badge, so you don't have to rely on color.
 - **Click "View details."** You get the asteroid's speed, brightness (magnitude), orbit class, and a link to NASA JPL's page for it.
 - **Compare sizes.** A chart puts the five biggest asteroids this week next to the Statue of Liberty, a football field, the Eiffel Tower, and the Empire State Building.
 - **Make an asteroid bigger.** Drag the slider from 1 m to 100,000 m and watch it grow and see what it's bigger than. "Try this week's biggest rock" jumps to the largest real one.
 - **Learn more from NASA.** Real asteroid images and videos from NASA's Image and Video Library, with filters for images or videos.
 
-A quick note on words: an **asteroid** is a rock in space. A **meteor** is the streak of light when a piece burns up in Earth's atmosphere. Everything this site tracks is an asteroid. The fiery look on the graphics is just for fun.
+A quick side note on words: Even though they're casually used interchangeably, an **asteroid** is a rock in space. A **meteor** has a streak of light when a piece burns up in Earth's atmosphere. Everything this site tracks is an asteroid. The fiery look on the graphics is just for fun.
 
 ## Where the data comes from
 
@@ -24,7 +24,7 @@ A quick note on words: an **asteroid** is a rock in space. A **meteor** is the s
 
 The site doesn't call NASA every time someone visits. It saves NASA's data in a small database and only asks again when it's old: every 6 hours for asteroids, once a day for images and videos. If NASA is down, the site keeps showing the last saved data with a note, instead of crashing.
 
-## How to run it on your own computer
+## How to run it on your own computer:
 
 You need Python 3 and git.
 
@@ -44,7 +44,7 @@ Then open **http://127.0.0.1:5000**.
 - **On a Mac, use `127.0.0.1`, not `localhost`.** I learned this the hard way: `localhost:5000` can open AirPlay instead of the app.
 - Press **Ctrl+C** in the terminal to stop it.
 
-Other useful commands:
+Other helpful commands:
 
 - `python -m pytest -q` runs the 14 tests. They use fake NASA data, so they work offline, including tests for NASA being down.
 - `flask --app app refresh` pulls this week's asteroids from NASA right now.
@@ -72,7 +72,7 @@ render.yaml          Settings for deploying on Render
 | `fetch_log` | When each week was last pulled from NASA, and whether it worked. |
 | `nasa_media` | The images and videos for the "Learn more from NASA" section. |
 
-No accounts, no personal data. You just visit the page.
+There's accounts and no personal data used so you just have to visit the page.
 
 ## Deploying it
 
@@ -84,6 +84,6 @@ It's hosted on Render's free plan. In Render: **New → Blueprint**, pick this r
 - An interactive 3D view of an asteroid's orbit
 - Switching between miles and kilometers
 
-## Built with help
+## Built with AI help
 
 I used AI tools (Claude and Gemini) while building this. My final writeup explains what they generated and what I did and changed myself.
